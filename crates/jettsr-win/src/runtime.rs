@@ -5,13 +5,13 @@ use std::ffi::c_void;
 use std::mem::size_of;
 use std::sync::OnceLock;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use jettsr_core::clock::MasterClock;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::Graphics::Direct3D11::ID3D11Device;
 use windows::Win32::Graphics::Dxgi::IDXGIDevice;
 use windows::Win32::Media::{timeBeginPeriod, timeEndPeriod};
-use windows::Win32::Media::MediaFoundation::{MFSTARTUP_NOSOCKET, MFShutdown, MFStartup, MF_VERSION};
+use windows::Win32::Media::MediaFoundation::{MFSTARTUP_NOSOCKET, MFStartup, MF_VERSION};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
 use windows::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
@@ -140,21 +140,23 @@ impl Drop for ComGuard {
     }
 }
 
-/// RAII Media Foundation startup guard.
+static MF_INIT: OnceLock<Result<(), String>> = OnceLock::new();
+
+/// Process-lifetime Media Foundation startup guard.
+///
+/// Repeatedly cycling `MFStartup`/`MFShutdown` in the same process can race with
+/// asynchronous Media Foundation work-queue teardown on subsequent recordings, so
+/// MF is initialized once per process and kept active until process exit.
 pub struct MfGuard;
 
 impl MfGuard {
     pub fn startup() -> Result<Self> {
-        unsafe { MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET) }
-            .context("MFStartup failed")?;
-        Ok(Self)
-    }
-}
-
-impl Drop for MfGuard {
-    fn drop(&mut self) {
-        unsafe {
-            let _ = MFShutdown();
+        let res = MF_INIT.get_or_init(|| {
+            unsafe { MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET) }.map_err(|e| format!("{e}"))
+        });
+        match res {
+            Ok(()) => Ok(Self),
+            Err(e) => Err(anyhow::anyhow!("MFStartup failed: {e}")),
         }
     }
 }

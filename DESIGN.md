@@ -8,5 +8,5 @@
   - Brand accent: `#E5392D` signal vermilion (reason: universally communicates armed/recording broadcast state and ties directly to the icon focal dot; never used decoratively).
   - Semantic status: `#22C55E` active healthy encoder, `#F59E0B` genuine hardware warning only.
 - **Typography:** Single native sans hierarchy for controls and headings; monospace reserved strictly for live numeric telemetry (`FPS`, `Encode ms`, `Write MB/s`, `RAM MiB`) and file paths so digits align without jitter.
-- **Layout:** Compact non-scrolling `520x560` instrument layout (Header -> Primary Action Strip -> Live Telemetry Readout -> Tabbed Settings -> Status Footer) so all controls remain reachable in 1 click without nested card clutter.
+- **Layout:** Compact non-scrolling `500x518` instrument layout (Header with `?` Help toggle -> Primary Action Strip -> Live Telemetry Readout -> Tabbed Settings `Capture | Video | Audio` -> Status Footer). Main controls carry zero explanatory paragraphs; shortcuts, setting guides, and AI/MCP setup live inside the `?` view (`F1` / `Esc`).
 - **Zero-Cost Hidden Behavior:** Closing the window hides cleanly to the Windows system tray and halts UI rendering (0% GPU while gaming). `--tray` skips creating any OpenGL/UI context altogether (~10 MiB idle RAM).

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/roihan123/JettSR/releases/latest">Download JettSR v0.1.1 for Windows (x64)</a></strong>
+  <strong><a href="https://github.com/roihan123/JettSR/releases/latest">Download JettSR v0.2.0 for Windows (x64)</a></strong>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 ## Architecture & Highlights
 
-- **100% Zero-Copy GPU Video Pipeline:** `Windows.Graphics.Capture` -> Cached Hardware `ID3D11VideoProcessor` (`BGRA -> NV12`, aspect-preserving on window resize, 1:1 crop on odd dimensions) -> Direct driver-loaded hardware encoders (**AMD AMF** via `amfrt64.dll`, **NVIDIA NVENC** detection, **Async Media Foundation HW MFT** universal fallback). Zero bundled FFmpeg DLLs; single **8.4 MiB** native executable.
+- **100% Zero-Copy GPU Video Pipeline:** `Windows.Graphics.Capture` -> Cached Hardware `ID3D11VideoProcessor` (`BGRA -> NV12`, aspect-preserving on window resize, 1:1 crop on odd dimensions) -> Direct driver-loaded hardware encoders (**AMD AMF** via `amfrt64.dll`, **NVIDIA NVENC** detection, **Async Media Foundation HW MFT** universal fallback). Zero bundled FFmpeg DLLs; single native Windows GUI executable (no background terminal window).
 - **Anti-1-FPS iGPU Defenses:** Explicitly disables Windows 11 EcoQoS background power throttling (`SetProcessInformation`), registers capture/encode/audio threads with Windows MMCSS (`"Capture"` / `"Pro Audio"`, no Admin needed), requests `IDXGIDevice::SetGPUThreadPriority(+7)` when elevated, and halts UI GPU rendering completely when hidden to tray.
 - **100.0% Stable CFR & Uncapped Game-FPS Modes:** Precision high-resolution waitable-timer CFR scheduler reuses the last converted VRAM NV12 surface on static ticks (zero duplicate color conversion, locked frame cadence, zero VFR editor desync) or runs uncapped (`fps = 0`) to capture 100% of game frames as presented.
 - **Three Quality Tiers:**
@@ -29,6 +29,7 @@
   - **Bit-Exact Raw BGR24 (`BI_RGB` MKV):** 100% bit-exact pixels via a 3-slot D3D11 staging ring buffer with resize-safe `CopySubresourceRegion` and 4-pixel word-packed BGR24 conversion.
 - **Zero-Dependency Crash-Safe Containers:** Custom streaming EBML/Matroska (`.mkv`) with keyframe `Cues` and custom exact-`tfdt` Fragmented MP4 (`.mp4`). Both survive abrupt process termination mid-recording.
 - **Drift-Free Continuous QPC Audio:** WASAPI system loopback, per-application process tree loopback (`AUDIOCLIENT_ACTIVATION_TYPE_PROCESS_LOOPBACK`), and optional separate microphone track (PCM, pure-Rust lossless FLAC, or Windows built-in AAC-LC).
+- **Optional AI (MCP) & CLI Control (Off by Default):** Built-in stdio **Model Context Protocol (MCP)** server (`jettsr --mcp`) and local-only Named Pipe CLI (`start`, `stop`, `status`, `record`, `sources`) so AI assistants (Claude, Cursor, Antigravity, Windsurf, or any shell agent) can record on demand once you turn on **Allow AI & CLI control** in `? -> AI & CLI`. Zero background pipes or threads when off.
 
 ---
 
@@ -80,6 +81,45 @@ python bench.py
 
 - `Ctrl + Shift + R` — Start / Stop recording configured display or window
 - `Ctrl + Shift + W` — Record the currently focused application window
+- `F1` / `?` — Open the in-app Help menu (`Shortcuts`, `Guide`, and `AI & CLI`)
+
+---
+
+## AI (MCP) & CLI Control (Off by Default)
+
+External AI and CLI recording control is **disabled by default** (zero background pipe, zero extra threads). To enable it, open **JettSR -> `?` -> `AI & CLI`** and toggle **Allow AI & CLI control** on (or set `allow_ai_cli_control = true` in `%LOCALAPPDATA%\JettSR\config.toml`).
+
+### MCP Server (`jettsr --mcp`)
+
+Click **Copy MCP JSON** inside `? -> AI & CLI`, or run `jettsr mcp-config` to print the exact config block for Claude Desktop, Claude Code, Cursor, Antigravity, or Windsurf:
+
+```json
+{
+  "mcpServers": {
+    "jettsr": {
+      "command": "C:\\path\\to\\JettSR.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Exposed MCP tools: `list_sources`, `probe_hardware`, `start_recording`, `stop_recording`, `record_clip`, `get_status`.
+
+### CLI Commands (Scripts & Shell Agents)
+
+```powershell
+# List monitors, open windows, and the currently focused window
+jettsr sources --json
+
+# Start/stop recording in the background (reuses open UI or spawns 0%-GPU --tray)
+jettsr start --window Chrome --fps 60 --json
+jettsr status --json
+jettsr stop --json
+
+# Record a timed clip and exit
+jettsr record --seconds 15 --active-window --json
+```
 
 ## License
 

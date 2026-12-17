@@ -145,6 +145,9 @@ pub struct RecordingConfig {
     /// Global hotkey text label for display/persistence.
     pub toggle_record_hotkey: String,
     pub record_active_window_hotkey: String,
+    /// Off by default: permits MCP server (`--mcp`) and CLI automation commands (`start`/`stop`/`record`/`sources`)
+    /// plus the local Named Pipe control listener.
+    pub allow_ai_cli_control: bool,
 }
 
 impl Default for RecordingConfig {
@@ -166,6 +169,7 @@ impl Default for RecordingConfig {
             output_dir,
             toggle_record_hotkey: "Ctrl+Shift+R".to_string(),
             record_active_window_hotkey: "Ctrl+Shift+W".to_string(),
+            allow_ai_cli_control: false,
         }
     }
 }
