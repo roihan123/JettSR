@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <strong><a href="https://github.com/roihan123/JettSR/releases/latest">Download JettSR v0.1.0 for Windows (x64)</a></strong>
+</p>
+
+<p align="center">
   <img src="assets/screenshot.png" alt="JettSR Native UI" width="460" />
 </p>
 
