@@ -121,6 +121,11 @@ jettsr stop --json
 jettsr record --seconds 15 --active-window --json
 ```
 
+---
+
 ## License
 
-MIT
+JettSR is free and open-source software licensed under the [MIT License](LICENSE).
+
+Copyright (c) 2026 roihan123. You are free to use, copy, modify, merge, publish, distribute, sublicense, and sell copies of this software, provided the copyright and permission notice in [LICENSE](LICENSE) is included.
+
