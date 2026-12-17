@@ -1,0 +1,17 @@
+[package]
+name = "jettsr-win"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jettsr-core = { path = "../jettsr-core" }
+anyhow.workspace = true
+crossbeam-channel.workspace = true
+tracing.workspace = true
+windows.workspace = true
+windows-core.workspace = true
+amffi.workspace = true
+widestring.workspace = true
+libloading.workspace = true
+flacenc.workspace = true
