@@ -1,3 +1,5 @@
+#![windows_subsystem = "windows"]
+
 //! JettSR entry point:
 //! - `jettsr`                -> Native dark control panel + tray + global hotkeys
 //! - `jettsr --tray`         -> Pure Win32 tray daemon (zero GPU / zero OpenGL / <15 MB RAM!)
@@ -26,11 +28,44 @@ use jettsr_win::{ActiveRecording, start_recording};
 use tracing_subscriber::EnvFilter;
 use tray_icon::TrayIconEvent;
 use tray_icon::menu::MenuEvent;
+use windows::Win32::Foundation::INVALID_HANDLE_VALUE;
+use windows::Win32::Storage::FileSystem::{FILE_TYPE_UNKNOWN, GetFileType};
+use windows::Win32::System::Console::{
+    ATTACH_PARENT_PROCESS, AttachConsole, GetStdHandle, STD_OUTPUT_HANDLE,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     DispatchMessageW, MSG, PM_REMOVE, PeekMessageW, TranslateMessage,
 };
 
+/// For CLI invocations (`--probe`, `--bench`, `--bench-floor`, `--help`), attach to the parent
+/// terminal only when stdout is not already redirected to a pipe or file (e.g. `bench.py`).
+fn attach_parent_console_if_cli(args: &[String]) {
+    let is_cli = args.iter().any(|a| {
+        matches!(
+            a.as_str(),
+            "--help" | "-h" | "--probe" | "--bench" | "--bench-floor"
+        )
+    });
+    if !is_cli {
+        return;
+    }
+    unsafe {
+        let has_stdout = match GetStdHandle(STD_OUTPUT_HANDLE) {
+            Ok(h) if !h.0.is_null() && h != INVALID_HANDLE_VALUE => {
+                GetFileType(h) != FILE_TYPE_UNKNOWN
+            }
+            _ => false,
+        };
+        if !has_stdout {
+            let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+        }
+    }
+}
+
 fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    attach_parent_console_if_cli(&args);
+
     tracing_subscriber::fmt()
         .with_env_filter(
             EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
@@ -39,7 +74,6 @@ fn main() -> Result<()> {
 
     let _ = disable_power_throttling();
 
-    let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
         print_help();
         return Ok(());
@@ -284,7 +318,7 @@ fn run_pure_tray_daemon(config: RecordingConfig, config_path: PathBuf) -> Result
     let stats = Arc::new(AtomicStats::new());
     let mut active: Option<ActiveRecording> = None;
 
-    println!(
+    tracing::info!(
         "JettSR tray daemon running (RAM: {:.1} MiB, 0% GPU). Press Ctrl+Shift+R to record.",
         query_working_set_mb()
     );
@@ -351,19 +385,19 @@ fn toggle_daemon_recording(
 ) {
     if let Some(rec) = active.take() {
         match rec.stop() {
-            Ok(res) => println!("Saved {}", res.output_path.display()),
-            Err(e) => eprintln!("Stop error: {e:#}"),
+            Ok(res) => tracing::info!("Saved {}", res.output_path.display()),
+            Err(e) => tracing::error!("Stop error: {e:#}"),
         }
         tray.set_recording(false);
     } else {
         let cfg = RecordingConfig::load_or_default(config_path);
         match start_recording(cfg, None, window_override, Arc::clone(stats)) {
             Ok(rec) => {
-                println!("Recording -> {}", rec.output_path().display());
+                tracing::info!("Recording -> {}", rec.output_path().display());
                 *active = Some(rec);
                 tray.set_recording(true);
             }
-            Err(e) => eprintln!("Start failed: {e:#}"),
+            Err(e) => tracing::error!("Start failed: {e:#}"),
         }
     }
 }

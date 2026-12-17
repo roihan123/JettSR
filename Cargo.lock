@@ -1025,7 +1025,7 @@ dependencies = [
 
 [[package]]
 name = "jettsr-app"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "crossbeam-channel",
@@ -1044,7 +1044,7 @@ dependencies = [
 
 [[package]]
 name = "jettsr-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "serde",
@@ -1053,7 +1053,7 @@ dependencies = [
 
 [[package]]
 name = "jettsr-win"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "amffi",
  "anyhow",
