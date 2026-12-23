@@ -127,5 +127,5 @@ jettsr record --seconds 15 --active-window --json
 
 Copyright (c) 2026 [roihan123](https://github.com/roihan123).
 
-JettSR is licensed under a **[Non-Commercial License](LICENSE)** — free to use, edit, fork, and share for personal, non-commercial use with credit to **roihan123**. **Selling, reselling, or commercial use is not permitted** without prior written permission (see [`LICENSE`](LICENSE)).
+JettSR is licensed under a **[Non-Commercial License](LICENSE)** — free to use, edit, fork, and share with credit to **roihan123**. You are welcome to use JettSR to record any content (including monetized YouTube videos, streams, or tutorials), but **selling, reselling, paywalling, or bundling JettSR (or modified builds of it) in a paid product is not permitted** without prior written permission (see [`LICENSE`](LICENSE)).
 
