@@ -5,7 +5,10 @@ fn main() {
         res.set_icon("../../assets/jettsr.ico");
         res.set("ProductName", "JettSR");
         res.set("FileDescription", "JettSR Lightweight Zero-Copy Local Recorder");
-        res.set("LegalCopyright", "MIT License");
+        res.set(
+            "LegalCopyright",
+            "Copyright (c) 2026 roihan123 (Non-Commercial License)",
+        );
         if let Err(e) = res.compile() {
             println!("cargo:warning=winresource skipped: {e}");
         }
